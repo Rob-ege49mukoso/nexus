@@ -778,7 +778,7 @@ const TRAINING_PACK_5 = [
 class NexusBot {
   constructor(options = {}) {
     this.name = options.name || 'Nexus';
-    this.version = 1.0;
+    this.version = 1.1;
     this.birthTime = Date.now();
 
     this.knowledge = new Map();
@@ -854,6 +854,10 @@ class NexusBot {
       { pattern: 'quel est ton nom', response: `Je suis ${this.name}, un chatbot autonome qui apprend et évolue constamment.`, category: 'identité' },
       { pattern: 'qui es tu', response: `Je suis ${this.name}, version ${this.version}. Je peux apprendre de nouvelles compétences automatiquement !`, category: 'identité' },
       { pattern: 'qu est ce que tu peux faire', response: 'Je peux : discuter, apprendre de nouvelles choses, faire des calculs, me souvenir dinformations, et développer de nouvelles compétences tout seul !', category: 'capacités' },
+      { pattern: 'de quoi es tu capable', response: "Je réponds sur beaucoup de sujets : sciences, histoire, géographie, informatique, santé, droit, cuisine. Je calcule, j'apprends quand vous m'enseignez, je retiens tout dans ce navigateur, et je m'entraîne seule en tâche de fond.", category: 'capacités' },
+      { pattern: 'que sais tu faire', response: "Je discute, je réponds sur beaucoup de sujets, je fais des calculs, j'apprends de vous, je me souviens, et je m'entraîne seule en tâche de fond. Tout reste dans ce navigateur.", category: 'capacités' },
+      { pattern: 'qu est ce que tu sais faire', response: "Je discute, je réponds sur beaucoup de sujets, je fais des calculs, j'apprends de vous, je me souviens, et je m'entraîne seule en tâche de fond. Tout reste dans ce navigateur.", category: 'capacités' },
+      { pattern: 'tu sais faire quoi', response: "Je discute, je réponds sur beaucoup de sujets, je fais des calculs, j'apprends de vous, je me souviens, et je m'entraîne seule en tâche de fond. Tout reste dans ce navigateur.", category: 'capacités' },
 
       { pattern: 'combien font 2 plus 2', response: '2 plus 2 font 4.', category: 'mathématiques' },
       { pattern: 'combien font 10 fois 10', response: '10 fois 10 font 100.', category: 'mathématiques' },
@@ -1038,8 +1042,90 @@ class NexusBot {
     }
   }
 
+  // Calculs écrits en clair : « combien font 3+2 », « 12 fois 7 », « 3 moins 5 ».
+  // Renvoie { text, category } ou null si la phrase n'est pas un calcul.
+  _tryCompute(input) {
+    const numberWords = {
+      zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7,
+      huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14,
+      quinze: 15, seize: 16, 'dix sept': 17, 'dix huit': 18, 'dix neuf': 19,
+      vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60,
+      'soixante dix': 70, 'quatre vingt': 80, 'quatre vingt dix': 90,
+      cent: 100, cents: 100, mille: 1000,
+    };
+
+    let text = foldText(String(input || ''))
+      .replace(/([a-z])-([a-z])/g, '$1 $2')
+      .replace(/[?.,!;:]/g, ' ')
+      .replace(/\b(?:divise|divises|divisee|divisees)\s+par\b/g, ' / ')
+      .replace(/\b(?:multiplie|multiplies|multipliee|multipliees)\s+par\b/g, ' * ')
+      .replace(/\bplus\b/g, ' + ')
+      .replace(/\bmoins\b/g, ' - ')
+      .replace(/\bfois\b/g, ' * ')
+      .replace(/\s+x\s*(?=\d)/g, ' * ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    for (const word of Object.keys(numberWords).sort((a, b) => b.length - a.length)) {
+      const body = word.split(' ').join('\\s+');
+      text = text.replace(new RegExp(`(^|[^a-z0-9])${body}(?=$|[^a-z0-9])`, 'g'), `$1 ${numberWords[word]} `);
+    }
+    text = text.replace(/\s+/g, ' ').trim();
+
+    const match = text.match(/(-?\d+(?:[.,]\d+)?)\s*([+*/-])\s*(-?\d+(?:[.,]\d+)?)/);
+    if (!match) return null;
+
+    // Garde-fou : le reste de la phrase doit être un simple habillage.
+    const allowed = new Set([
+      'combien', 'font', 'fait', 'calcule', 'calculer', 'calcul', 'calcules', 'egale', 'egal',
+      'a', 'ca', 'donc', 'alors', 'le', 'la', 'resultat', 'dis', 'moi', 's', 'il', 'te',
+      'plait', 'svp', 'est', 'que', 'donne', 'vaut',
+    ]);
+    const rest = text.replace(match[0], ' ').split(' ').filter(Boolean);
+    if (rest.some((word) => !allowed.has(word))) return null;
+
+    const a = parseFloat(match[1].replace(',', '.'));
+    const b = parseFloat(match[3].replace(',', '.'));
+    const op = match[2];
+    if (op === '/' && b === 0) return { text: 'La division par zéro est impossible.', category: 'mathématiques' };
+
+    let value = 0;
+    if (op === '+') value = a + b;
+    else if (op === '-') value = a - b;
+    else if (op === '*') value = a * b;
+    else value = a / b;
+    value = Math.round(value * 1e6) / 1e6;
+
+    const symbols = { '+': 'plus', '-': 'moins', '*': 'fois', '/': 'divisé par' };
+    const show = (n) => String(n).replace('.', ',');
+    return {
+      text: `${show(a)} ${symbols[op]} ${show(b)} font ${show(value)}.`,
+      category: 'mathématiques',
+    };
+  }
+
   respond(input) {
     const raw = String(input || '');
+    const computed = this._tryCompute(raw);
+    if (computed) {
+      this.context.totalInteractions += 1;
+      this._rememberTurn('user', raw, null, 0);
+      this._rememberTurn('bot', computed.text, null, 1);
+      this._addXp('conversation', 1);
+      this._addXp('mathématiques', 1);
+      this._log('Calcul', { input: raw.slice(0, 60) });
+      return {
+        text: computed.text,
+        entryId: null,
+        score: 1,
+        fallback: false,
+        needsLearning: false,
+        input: raw,
+        category: computed.category,
+        confidence: 1,
+      };
+    }
+
     const tokens = tokenize(raw);
     if (tokens.length === 0) {
       return {
@@ -1526,7 +1612,7 @@ class NexusBot {
       this.conversationHistory = data.conversationHistory.slice(-this.maxHistory);
     }
     if (Array.isArray(data.evolutionLog)) this.evolutionLog = data.evolutionLog.slice(-200);
-    if (typeof data.version === 'number') this.version = data.version;
+    if (typeof data.version === 'number') this.version = Math.max(data.version, this.version);
     if (typeof data.birthTime === 'number') this.birthTime = data.birthTime;
     if (typeof data.generationCount === 'number') this.generationCount = data.generationCount;
 
