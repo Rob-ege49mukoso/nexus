@@ -1,7 +1,7 @@
 # Nexus
 
 Chatbot autonome en français. Il tourne entièrement dans le navigateur.
-Aucune API, aucune clé, aucun serveur, aucune installation, aucune étape de build.
+Aucune clé, aucun serveur, aucune installation, aucune étape de build.
 
 ## Fichiers
 
@@ -25,6 +25,18 @@ Aucune API, aucune clé, aucun serveur, aucune installation, aucune étape de bu
 Le site est statique. Il fonctionne aussi sur Netlify, Cloudflare Pages ou Vercel,
 sans commande de build : le dossier publié est la racine du projet.
 
+## Savoir en ligne
+
+Avec une connexion, Nexus cherche sur Wikipédia et lit un résumé. Il garde une
+fiche de chaque lecture. Sans connexion, il répond avec son savoir local et ses
+fiches gardées.
+
+- Le panneau « Cerveau », section « Savoir en ligne », affiche l'état.
+- Le bouton « Recherche en ligne » met la recherche et la veille en pause.
+- La veille lit un nouveau sujet toutes les 20 secondes, 30 au maximum par session.
+- Aucune clé n'est nécessaire. Le site public de Wikipédia est interrogé directement.
+- Ce n'est pas un grand modèle de langage : il lit des résumés, il ne rédige pas.
+
 ## Données et sauvegarde
 
 La mémoire de Nexus est dans le `localStorage` du navigateur. Elle dépend donc
@@ -32,8 +44,9 @@ du site et du navigateur utilisés.
 
 - « Exporter » dans le panneau « Cerveau » donne un fichier JSON.
 - « Importer » recharge ce fichier sur un autre site ou un autre appareil.
+- L'export contient aussi les fiches lues en ligne.
 - Vider le cache du navigateur efface la mémoire. Exportez de temps en temps.
 
 ## Version
 
-v1.1
+v1.2

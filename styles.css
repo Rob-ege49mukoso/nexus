@@ -844,6 +844,23 @@ body {
   background: rgba(214, 184, 124, 0.05);
 }
 
+/* ---------- Lien de source en ligne ---------- */
+
+.source-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--gold-dim);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.source-link:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold-dim);
+}
+
 /* ---------- Desktop ---------- */
 
 @media (min-width: 900px) {

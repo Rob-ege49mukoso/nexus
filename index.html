@@ -13,7 +13,7 @@
       <header class="app-header">
         <div class="brand">
           <span class="brand-name">Nexus</span>
-<span class="brand-version" id="versionLabel">v1.1</span>
+<span class="brand-version" id="versionLabel">v1.2</span>
         </div>
         <div class="header-right">
           <span class="learning-state" id="learningState" title="Apprentissage autonome">
@@ -101,6 +101,19 @@
         <section>
           <h3 class="section-title">Compétences</h3>
           <div class="skills" id="skillsList"></div>
+        </section>
+
+        <section>
+          <h3 class="section-title">Savoir en ligne</h3>
+          <p class="panel-note" id="onlineStatus">Hors ligne · savoir local</p>
+          <p class="panel-note" id="webNote">0 fiche gardée</p>
+          <button class="action-button" id="toggleOnline" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+            </svg>
+            <span id="toggleOnlineLabel">Recherche en ligne active</span>
+          </button>
         </section>
 
         <section>

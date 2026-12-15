@@ -775,10 +775,296 @@ const TRAINING_PACK_5 = [
   { pattern: 'qu est ce que le droit de reponse', response: 'Le droit de réponse permet à une personne mise en cause de répondre dans le même média.', category: 'médias' },
 ];
 
+// Index des grands domaines : une définition courte par domaine.
+// Sert hors ligne : le bot répond « qu'est-ce que X ? » pour chaque domaine.
+const DOMAIN_INDEX = {
+  philosophie: "La philosophie interroge les grands principes : la connaissance, la morale, la politique et l'existence.",
+  histoire: "L'histoire étudie les faits humains passés, à partir de traces, de textes et de fouilles.",
+  geographie: 'La géographie décrit la surface de la Terre, ses milieux, ses populations et leurs échanges.',
+  sociologie: 'La sociologie étudie les groupes humains, leurs normes, leurs inégalités et leurs institutions.',
+  anthropologie: "L'anthropologie compare les cultures, les croyances et les modes de vie des sociétés humaines.",
+  archeologie: "L'archéologie reconstruit les sociétés anciennes à partir de leurs objets et de leurs bâtiments.",
+  linguistique: 'La linguistique étudie le langage : sons, grammaire, sens et évolution des langues.',
+  psychologie: "La psychologie étudie les processus mentaux et les comportements, chez l'individu.",
+  droit: 'Le droit rassemble les règles qui organisent la vie en société et les conflits entre personnes.',
+  economie: "L'économie étudie la production, l'échange et la répartition des richesses.",
+  gestion: "La gestion organise les ressources d'une organisation : personnes, argent, temps, outils.",
+  comptabilite: "La comptabilité enregistre les mouvements d'argent d'une organisation et produit ses états financiers.",
+  finance: "La finance étudie le financement des projets et la valeur du temps de l'argent.",
+  banque: "La banque garde les dépôts, prête de l'argent et gère les paiements.",
+  assurance: "L'assurance mutualise un risque : chacun paie une prime et les sinistres sont indemnisés.",
+  immobilier: "L'immobilier couvre l'achat, la vente et la location des logements et des locaux.",
+  marketing: 'Le marketing étudie les besoins des clients pour construire une offre et la vendre.',
+  'ressources humaines': "Les ressources humaines recrutent, forment et gèrent les salariés d'une organisation.",
+  logistique: 'La logistique organise le transport, le stockage et la livraison des marchandises.',
+  industrie: "L'industrie transforme des matières premières en produits, souvent en série.",
+  agriculture: "L'agriculture cultive le sol et élève des animaux pour nourrir les populations.",
+  elevage: "L'élevage élève des animaux pour le lait, la viande, les œufs ou le travail.",
+  peche: 'La pêche capture des poissons et des coquillages en mer, en eau douce ou par élevage.',
+  sylviculture: 'La sylviculture entretient les forêts pour le bois, la biodiversité et la protection des sols.',
+  environnement: "L'environnement regroupe les milieux naturels et l'effet des activités humaines sur eux.",
+  climatologie: 'La climatologie étudie le climat et son évolution sur de longues périodes.',
+  oceanographie: "L'océanographie étudie les océans : courants, température, chimie et vie marine.",
+  geologie: "La géologie étudie les roches, les sols et l'histoire de la Terre.",
+  volcanologie: 'La volcanologie étudie les volcans, leurs éruptions et leurs risques.',
+  sismologie: 'La sismologie étudie les séismes et la propagation des ondes dans le sol.',
+  paleontologie: 'La paléontologie étudie les fossiles pour reconstituer les espèces et les milieux anciens.',
+  zoologie: 'La zoologie étudie les animaux : espèces, anatomie, comportement et milieux.',
+  botanique: 'La botanique étudie les plantes : espèces, structure, croissance et usages.',
+  genetique: "La génétique étudie l'hérédité et la transmission des gènes.",
+  microbiologie: "La microbiologie étudie les êtres vivants invisibles à l'œil nu : bactéries, virus, champignons.",
+  epidemiologie: "L'épidémiologie étudie la fréquence et les causes des maladies dans les populations.",
+  medecine: 'La médecine prévient, diagnostique et soigne les maladies du corps humain.',
+  pharmacie: 'La pharmacie prépare, délivre et contrôle les médicaments.',
+  chirurgie: 'La chirurgie traite certaines maladies par une opération.',
+  dentisterie: 'La dentisterie soigne les dents, les gencives et la bouche.',
+  psychiatrie: 'La psychiatrie soigne les troubles mentaux, avec des soins et parfois des médicaments.',
+  'soins infirmiers': 'Les soins infirmiers accompagnent le patient : surveillance, soins, éducation et coordination.',
+  kinesitherapie: 'La kinésithérapie rééduque le mouvement par des exercices et des techniques manuelles.',
+  nutrition: 'La nutrition étudie les aliments et ce dont le corps a besoin pour fonctionner.',
+  'medecine veterinaire': 'La médecine vétérinaire soigne les animaux et protège la santé publique.',
+  'sciences de l education': "Les sciences de l'éducation étudient comment les personnes apprennent et comment on enseigne.",
+  mathematiques: 'Les mathématiques étudient les nombres, les formes, les structures et les raisonnements.',
+  statistiques: 'Les statistiques résument des données et estiment ce qui reste incertain.',
+  physique: "La physique étudie la matière, l'énergie, le mouvement et les forces.",
+  chimie: 'La chimie étudie la composition de la matière et ses transformations.',
+  astronomie: "L'astronomie étudie les astres, les planètes, les étoiles et l'univers.",
+  informatique: "L'informatique traite l'information avec des machines : programmes, données, réseaux.",
+  cybersecurite: 'La cybersécurité protège les systèmes et les données contre les attaques.',
+  'intelligence artificielle': "L'intelligence artificielle regroupe les programmes qui accomplissent des tâches demandant normalement l'intelligence humaine.",
+  robotique: 'La robotique conçoit des machines capables de percevoir, décider et agir.',
+  'genie civil': 'Le génie civil conçoit les bâtiments, les ponts, les routes et les réseaux.',
+  'genie mecanique': 'Le génie mécanique conçoit les machines, les moteurs et les pièces en mouvement.',
+  'genie electrique': "Le génie électrique conçoit les circuits, les moteurs et les réseaux d'électricité.",
+  'genie chimique': 'Le génie chimique passe de la réaction de laboratoire à la production industrielle.',
+  aeronautique: "L'aéronautique conçoit et construit les avions, les hélicoptères et leurs moteurs.",
+  spatial: 'Le domaine spatial conçoit les fusées, les satellites et les missions d’exploration.',
+  architecture: "L'architecture conçoit les bâtiments et organise l'espace pour y vivre.",
+  urbanisme: "L'urbanisme planifie la ville : logements, transports, espaces publics et services.",
+  design: 'Le design conçoit des objets et des interfaces utiles, lisibles et agréables.',
+  photographie: 'La photographie fixe la lumière sur un capteur pour produire une image.',
+  musique: 'La musique organise des sons dans le temps : hauteur, rythme et timbre.',
+  cinema: 'Le cinéma raconte des histoires par des images en mouvement et du son.',
+  litterature: "La littérature est l'art d'écrire des textes : romans, poèmes, théâtre, essais.",
+  art: "L'art exprime une vision par la peinture, la sculpture, le dessin ou l'installation.",
+  mode: 'La mode crée des vêtements et des styles, entre usage, goût et industrie.',
+  gastronomie: "La gastronomie est l'art de choisir, cuisiner et partager les aliments.",
+  tourisme: "Le tourisme organise les voyages et l'accueil des visiteurs.",
+  hotellerie: "L'hôtellerie accueille les voyageurs : chambres, services et restauration.",
+  journalisme: "Le journalisme recherche, vérifie et publie des informations d'intérêt public.",
+  edition: "L'édition sélectionne, fabrique et diffuse des livres et des textes.",
+  publicite: 'La publicité fait connaître un produit ou une marque pour déclencher un achat.',
+  transport: 'Le transport déplace des personnes et des marchandises par route, rail, air ou eau.',
+  energie: "L'énergie couvre la production, la transformation et la distribution de puissance.",
+  mines: 'Les mines extraient les minerais et les matériaux du sous-sol.',
+  eau: "Le domaine de l'eau couvre le captage, le traitement et la distribution de l'eau potable.",
+  dechets: "La gestion des déchets collecte, trie, recycle ou stocke ce que l'on jette.",
+  construction: 'La construction bâtit des ouvrages : fondations, murs, toitures et réseaux.',
+  artisanat: "L'artisanat fabrique ou répare des objets par un savoir-faire manuel.",
+  sport: 'Le sport organise la pratique physique, ses règles et ses compétitions.',
+  politique: 'La politique organise la vie commune : décisions, lois et représentation des citoyens.',
+  diplomatie: 'La diplomatie conduit les relations entre États par la négociation.',
+  defense: 'La défense protège un pays contre les menaces extérieures.',
+  administration: "L'administration applique les lois et rend les services publics au quotidien.",
+  justice: 'La justice tranche les litiges et juge les infractions selon la loi.',
+  humanitaire: "L'humanitaire apporte secours et protection aux personnes touchées par une crise.",
+  'cooperation internationale': "La coopération internationale organise l'aide et les accords entre pays.",
+  'securite au travail': 'La sécurité au travail prévient les accidents et les maladies liés au travail.',
+  qualite: "La qualité vérifie la conformité d'un produit ou d'un service à ce qui est attendu.",
+  'propriete intellectuelle': 'La propriété intellectuelle protège les créations : marques, brevets, droits d’auteur.',
+  'commerce international': 'Le commerce international échange des biens et des services entre pays.',
+  entrepreneuriat: "L'entrepreneuriat crée une activité nouvelle à partir d'une idée et d'un besoin.",
+};
+
+// Sixième banque : domaines professionnels et techniques (niveau pratique).
+const TRAINING_PACK_6 = [
+  // ---- Banque et assurance ----
+  { pattern: 'qu est ce que la banque de detail', response: 'La banque de détail prête et gère les comptes des particuliers et des petites entreprises, en agence ou en ligne.', category: 'banque' },
+  { pattern: 'quelle est la difference entre un compte courant et un livret', response: "Le compte courant sert aux opérations du quotidien. Le livret épargne et rapporte des intérêts.", category: 'banque' },
+  { pattern: 'qu est ce que le decouvert bancaire', response: "Le découvert est un solde négatif autorisé par la banque. Au-delà de l'autorisation, des frais s'appliquent.", category: 'banque' },
+  { pattern: 'qu est ce que le scoring de credit', response: "Le scoring de crédit est une note calculée à partir des revenus, des charges et de l'historique de remboursement. Elle aide la banque à décider.", category: 'banque' },
+  { pattern: 'qu est ce que l assurance habitation', response: "L'assurance habitation couvre le logement et la responsabilité envers les voisins. Elle est obligatoire pour un locataire.", category: 'assurance' },
+  { pattern: 'quelle est la difference entre assurance et mutuelle sante', response: "L'assurance santé complète le remboursement de la Sécurité sociale. On appelle souvent « mutuelle » cet organisme complémentaire.", category: 'assurance' },
+  { pattern: 'qu est ce que la franchise en assurance', response: "La franchise est la part des dégâts qui reste à la charge de l'assuré. Plus elle est haute, plus la prime baisse.", category: 'assurance' },
+
+  // ---- Immobilier ----
+  { pattern: 'qu est ce que le prix au metre carre', response: 'Le prix au mètre carré divise le prix du bien par sa surface. Il sert à comparer deux logements.', category: 'immobilier' },
+  { pattern: 'qu est ce que le diagnostic de performance energetique', response: "Le DPE note la consommation d'énergie et les émissions d'un logement, de A à G. Il figure dans l'annonce.", category: 'immobilier' },
+  { pattern: 'qu est ce que la copropriete', response: "La copropriété réunit les propriétaires d'un immeuble. Ils votent un budget commun et paient des charges.", category: 'immobilier' },
+  { pattern: 'qu est ce que la plus value immobiliere', response: "La plus-value est la différence entre le prix de vente et le prix d'achat. Elle est taxée selon la durée de détention.", category: 'immobilier' },
+
+  // ---- Comptabilité et fiscalité ----
+  { pattern: 'quelle est la difference entre chiffre d affaires et benefice', response: "Le chiffre d'affaires est le total des ventes. Le bénéfice reste une fois les charges déduites.", category: 'comptabilité' },
+  { pattern: 'qu est ce que le bilan comptable', response: "Le bilan décrit à une date donnée ce que possède l'entreprise et ce qu'elle doit. Il se lit avec le compte de résultat.", category: 'comptabilité' },
+  { pattern: 'qu est ce que la tva collectee', response: "La TVA collectée est celle facturée aux clients. L'entreprise la reverse à l'État après déduction de la TVA payée sur ses achats.", category: 'comptabilité' },
+  { pattern: 'qu est ce que l amortissement', response: "L'amortissement étale le coût d'un bien durable sur sa durée d'utilisation. Il réduit le résultat sans sortie d'argent immédiate.", category: 'comptabilité' },
+
+  // ---- Management et ressources humaines ----
+  { pattern: 'quelle est la difference entre un manager et un chef', response: "Un chef dirige par son pouvoir hiérarchique. Un manager fixe des objectifs, donne les moyens et rend son équipe autonome.", category: 'management' },
+  { pattern: 'qu est ce que la delegation en management', response: "Déléguer, c'est confier une tâche avec un résultat attendu et un cadre, en gardant la responsabilité du suivi.", category: 'management' },
+  { pattern: 'qu est ce que le feedback constructif', response: "Un feedback constructif décrit un fait précis, son effet et une piste d'amélioration, sans juger la personne.", category: 'management' },
+  { pattern: 'qu est ce que le bilan de competences', response: "Le bilan de compétences aide à identifier ses savoirs et un projet professionnel. Il dure environ 24 heures, souvent avec un organisme agréé.", category: 'ressources humaines' },
+  { pattern: 'qu est ce que la fiche de poste', response: "La fiche de poste décrit les missions, les responsabilités et les compétences attendues d'un emploi. Elle sert au recrutement et à l'évaluation.", category: 'ressources humaines' },
+
+  // ---- Marketing et commerce ----
+  { pattern: 'qu est ce que le marketing mix', response: 'Le marketing mix réunit quatre leviers : le produit, le prix, la distribution et la communication.', category: 'marketing' },
+  { pattern: 'qu est ce que le taux de conversion', response: "Le taux de conversion divise le nombre d'achats par le nombre de visiteurs. Il mesure l'efficacité d'un site ou d'une campagne.", category: 'marketing' },
+  { pattern: 'quelle est la difference entre marketing et publicite', response: "Le marketing comprend l'étude du besoin, l'offre et la vente. La publicité n'est qu'un de ses moyens de communication.", category: 'marketing' },
+  { pattern: 'qu est ce que le bouche a oreille', response: "Le bouche-à-oreille est la recommandation d'un client à son entourage. Il reste le canal le plus crédible.", category: 'marketing' },
+  { pattern: 'qu est ce que la fidelisation client', response: "Fidéliser, c'est donner une raison de revenir : qualité, suivi, avantages ou service. Un client fidèle coûte moins cher qu'un nouveau.", category: 'marketing' },
+
+  // ---- Entrepreneuriat ----
+  { pattern: 'qu est ce qu un business plan', response: "Le business plan décrit le projet, le marché, le modèle de revenus et les besoins de financement. Il sert à convaincre et à piloter.", category: 'entrepreneuriat' },
+  { pattern: 'qu est ce que le point mort', response: "Le point mort est le chiffre d'affaires à partir duquel l'entreprise couvre ses charges. En dessous, elle perd de l'argent.", category: 'entrepreneuriat' },
+  { pattern: 'quelles sont les formes juridiques d une entreprise', response: "Les formes courantes sont la micro-entreprise, la SARL et la SAS. Le choix dépend du nombre d'associés et du besoin de protéger le patrimoine.", category: 'entrepreneuriat' },
+  { pattern: 'qu est ce que le fonds de roulement', response: "Le fonds de roulement est l'argent disponible pour financer le cycle d'exploitation : stock, clients, salaires. Son manque bloque la croissance.", category: 'entrepreneuriat' },
+
+  // ---- Logistique ----
+  { pattern: 'qu est ce que la supply chain', response: 'La chaîne logistique va de la commande du client à la livraison : achats, production, stockage, transport.', category: 'logistique' },
+  { pattern: 'qu est ce que le stock de securite', response: 'Le stock de sécurité couvre les imprévus : retard de livraison, pic de demande. Trop haut, il coûte cher.', category: 'logistique' },
+  { pattern: 'qu est ce que la livraison en juste a temps', response: 'Le juste-à-temps livre la quantité exacte au moment utile. Il réduit le stock mais exige des fournisseurs fiables.', category: 'logistique' },
+  { pattern: 'qu est ce que le dernier kilometre', response: "Le dernier kilomètre est le trajet final jusqu'au client. Il pèse lourd dans le coût et les émissions.", category: 'logistique' },
+
+  // ---- Industrie et qualité ----
+  { pattern: 'qu est ce que le lean manufacturing', response: "Le lean supprime ce qui n'apporte pas de valeur : attentes, stocks, gestes inutiles. Il vise un flux régulier.", category: 'industrie' },
+  { pattern: 'qu est ce que le controle qualite', response: "Le contrôle qualité vérifie qu'un produit respecte un cahier des charges, par échantillonnage ou sur toute la production.", category: 'qualité' },
+  { pattern: 'qu est ce que la norme iso 9001', response: "L'ISO 9001 est une norme de management de la qualité. Elle demande des processus mesurés et une amélioration continue.", category: 'qualité' },
+  { pattern: 'qu est ce que la maintenance preventive', response: 'La maintenance préventive intervient avant la panne, selon un planning. Elle évite les arrêts coûteux.', category: 'industrie' },
+
+  // ---- Énergie ----
+  { pattern: 'quelle est la difference entre puissance et energie electrique', response: "La puissance, en watts, est le débit d'énergie. L'énergie, en kilowattheures, est la quantité consommée dans le temps.", category: 'énergie' },
+  { pattern: 'qu est ce que le reseau electrique', response: "Le réseau électrique transporte l'électricité des centrales aux usagers, par des lignes haute tension et des postes de transformation.", category: 'énergie' },
+  { pattern: 'qu est ce que le stockage d energie', response: "Stocker l'électricité permet de décaler la production et la consommation. Les batteries et les stations de pompage le font déjà.", category: 'énergie' },
+  { pattern: 'qu est ce que la fission nucleaire', response: "La fission casse un noyau lourd, ce qui libère de l'énergie et de la chaleur. Les centrales s'en servent pour produire de la vapeur.", category: 'énergie' },
+  { pattern: 'qu est ce que la fusion nucleaire', response: 'La fusion assemble des noyaux légers, comme dans le Soleil. Elle reste expérimentale, avec le projet ITER.', category: 'énergie' },
+
+  // ---- Construction et ingénierie ----
+  { pattern: 'qu est ce que le beton arme', response: "Le béton armé associe le béton, qui résiste à la compression, et l'acier, qui résiste à la traction.", category: 'construction' },
+  { pattern: 'qu est ce que la descente de charge', response: 'La descente de charge calcule les efforts qui passent du toit aux fondations. Elle guide le dimensionnement de la structure.', category: 'construction' },
+  { pattern: 'qu est ce que le batiment basse consommation', response: "Un bâtiment basse consommation limite ses besoins de chauffage par l'isolation, l'orientation et la ventilation.", category: 'construction' },
+  { pattern: 'qu est ce que la norme eurocode', response: 'Les Eurocodes sont des règles européennes de calcul des structures. Elles fixent les charges et les marges de sécurité.', category: 'construction' },
+
+  // ---- Réseaux et cybersécurité ----
+  { pattern: 'quelle est la difference entre internet et le web', response: 'Internet est le réseau physique. Le web est un service qui circule dessus, avec des pages reliées par des liens.', category: 'numérique' },
+  { pattern: 'qu est ce que le pare feu', response: 'Un pare-feu filtre le trafic entre deux réseaux. Il bloque les connexions non autorisées.', category: 'cybersécurité' },
+  { pattern: 'qu est ce que le chiffrement', response: "Le chiffrement transforme un message en données illisibles sans la clé. HTTPS et le Wi-Fi protégé l'utilisent.", category: 'cybersécurité' },
+  { pattern: 'qu est ce que une attaque par force brute', response: 'Une attaque par force brute essaie tous les mots de passe possibles. Un mot de passe long et une limitation des essais la freinent.', category: 'cybersécurité' },
+  { pattern: 'qu est ce que le zero day', response: "Une faille « zéro day » est inconnue de l'éditeur au moment de l'attaque. Aucun correctif n'existe encore.", category: 'cybersécurité' },
+
+  // ---- Intelligence artificielle et données ----
+  { pattern: 'quelle est la difference entre intelligence artificielle et machine learning', response: "Le machine learning est une famille de méthodes d'IA qui apprennent à partir d'exemples. L'IA couvre un champ plus large.", category: 'informatique' },
+  { pattern: 'qu est ce que un reseau de neurones', response: 'Un réseau de neurones enchaîne des couches de calculs simples. Chaque couche transforme les données pour produire une sortie.', category: 'informatique' },
+  { pattern: 'qu est ce que le sur apprentissage', response: 'Le surapprentissage arrive quand un modèle apprend par cœur les exemples et échoue sur des cas nouveaux.', category: 'informatique' },
+  { pattern: 'qu est ce que la donnee personnelle', response: 'Une donnée personnelle identifie une personne, directement ou indirectement. Le RGPD encadre son usage.', category: 'numérique' },
+  { pattern: 'qu est ce que le biais algorithmique', response: 'Un biais algorithmique est un résultat injuste produit par des données ou des choix de conception. Il faut le mesurer et le corriger.', category: 'informatique' },
+  { pattern: 'qu est ce que la base de donnees relationnelle', response: "Une base relationnelle range les données en tables reliées par des clés. On l'interroge avec SQL.", category: 'informatique' },
+
+  // ---- Mathématiques et statistiques ----
+  { pattern: 'qu est ce que la correlation', response: 'La corrélation mesure si deux variables varient ensemble. Une corrélation ne prouve pas une cause.', category: 'statistiques' },
+  { pattern: 'qu est ce que l intervalle de confiance', response: 'Un intervalle de confiance donne une plage plausible pour une valeur estimée, avec un niveau de confiance.', category: 'statistiques' },
+  { pattern: 'qu est ce que la loi normale', response: "La loi normale est une courbe en cloche autour de la moyenne. Beaucoup de mesures s'en approchent.", category: 'statistiques' },
+
+  // ---- Sciences sociales ----
+  { pattern: 'quelle est la difference entre sociologie et psychologie', response: "La psychologie étudie l'individu et ses processus. La sociologie étudie les groupes, les normes et les institutions.", category: 'sociologie' },
+  { pattern: 'qu est ce que le terrain en sciences sociales', response: "Le terrain est l'enquête directe : entretiens, observations, documents. Il confronte les idées aux faits.", category: 'sociologie' },
+  { pattern: 'qu est ce que la demographie', response: 'La démographie étudie la population : naissances, décès, migrations. Elle aide à prévoir les besoins.', category: 'sociologie' },
+  { pattern: 'qu est ce que la geopolitique', response: 'La géopolitique étudie les rapports de force entre États et acteurs, à partir de la géographie, des ressources et des alliances.', category: 'géopolitique' },
+
+  // ---- Droit, justice et administration ----
+  { pattern: 'quelle est la difference entre civil et penal', response: 'Le droit civil règle les litiges entre personnes. Le droit pénal punit les infractions contre la société.', category: 'droit' },
+  { pattern: 'qu est ce que la garde a vue', response: "La garde à vue retient une personne suspecte le temps de l'enquête, avec des droits : avocat, médecin, avis à un proche.", category: 'justice' },
+  { pattern: 'qu est ce que le tribunal administratif', response: "Le tribunal administratif juge les litiges entre un particulier et l'administration.", category: 'justice' },
+  { pattern: 'qu est ce que la mairie', response: "La mairie gère la commune : état civil, école, urbanisme, voirie. Le conseil municipal vote le budget.", category: 'administration' },
+  { pattern: 'qu est ce que le service public', response: "Le service public assure une mission d'intérêt général, avec continuité, égalité d'accès et adaptabilité.", category: 'administration' },
+
+  // ---- Santé ----
+  { pattern: 'qu est ce que la medecine generale', response: 'Le médecin généraliste soigne les problèmes courants, coordonne les soins et oriente vers les spécialistes.', category: 'santé' },
+  { pattern: 'qu est ce que le pharmacien', response: 'Le pharmacien délivre les médicaments, vérifie les interactions et conseille. Il peut renouveler certains traitements.', category: 'pharmacie' },
+  { pattern: 'qu est ce que l anesthesie', response: "L'anesthésie supprime la douleur pendant un acte médical. Elle est surveillée en continu par un médecin anesthésiste.", category: 'santé' },
+  { pattern: 'qu est ce que la vaccination collective', response: 'Quand beaucoup de personnes sont vaccinées, le virus circule moins et protège aussi les plus fragiles.', category: 'santé' },
+  { pattern: 'qu est ce que la telmedecine', response: 'La télémédecine est une consultation à distance, par vidéo. Elle sert au suivi et aux zones sans spécialiste.', category: 'santé' },
+  { pattern: 'qu est ce que le diabete', response: "Le diabète est un excès de sucre dans le sang, par manque d'insuline ou résistance à l'insuline. Il se surveille par la glycémie.", category: 'santé' },
+  { pattern: 'qu est ce que la tension arterielle', response: "La tension artérielle mesure la pression du sang dans les artères. Elle s'écrit en deux chiffres, par exemple 120 sur 80.", category: 'santé' },
+
+  // ---- Agriculture, élevage et mer ----
+  { pattern: 'qu est ce que la vaccination des animaux', response: "La vaccination animale protège l'animal et limite la transmission, y compris à l'humain pour certaines maladies.", category: 'élevage' },
+  { pattern: 'qu est ce que la rotation des paturages', response: 'La rotation des pâturages déplace les animaux de parcelle en parcelle. Elle évite le surpâturage et limite les parasites.', category: 'élevage' },
+  { pattern: 'qu est ce que la tracabilite alimentaire', response: "La traçabilité suit un aliment de la ferme à l'assiette. Elle permet de retirer vite un lot défectueux.", category: 'agriculture' },
+  { pattern: 'qu est ce que l aquaculture', response: "L'aquaculture élève des poissons, coquillages ou algues. Elle complète la pêche et demande une gestion de l'eau.", category: 'agriculture' },
+
+  // ---- Eau, déchets et climat ----
+  { pattern: 'qu est ce que le traitement des eaux usees', response: 'Les eaux usées passent par des stations qui retirent les polluants avant le retour au milieu naturel.', category: 'eau' },
+  { pattern: 'qu est ce que le tri des dechets', response: "Le tri sépare les emballages, le verre, le papier et le compost. Il permet le recyclage et réduit l'enfouissement.", category: 'déchets' },
+  { pattern: 'qu est ce que l adaptation au changement climatique', response: "S'adapter, c'est réduire les effets déjà là : végétaliser, isoler, gérer l'eau, anticiper les canicules.", category: 'environnement' },
+  { pattern: 'qu est ce que la neutralite carbone', response: "La neutralité carbone vise un équilibre entre les émissions et l'absorption du carbone. Elle demande de réduire d'abord.", category: 'environnement' },
+
+  // ---- Géologie et sciences naturelles ----
+  { pattern: 'qu est ce que la tectonique des plaques', response: 'La tectonique des plaques décrit le mouvement des grandes plaques de la croûte. Il cause séismes, volcans et montagnes.', category: 'géologie' },
+  { pattern: 'quelle est la difference entre magma et lave', response: 'Le magma est la roche fondue sous terre. La lave est ce même magma qui sort du volcan.', category: 'géologie' },
+  { pattern: 'qu est ce que la paleontologie', response: 'La paléontologie étudie les fossiles pour reconstituer les êtres vivants et les milieux anciens.', category: 'paléontologie' },
+  { pattern: 'qu est ce que l oceanographie', response: "L'océanographie étudie les océans : courants, température, chimie, vie marine. Elle aide à prévoir le climat.", category: 'océanographie' },
+  { pattern: 'qu est ce que la botanique', response: 'La botanique étudie les plantes : espèces, structure, croissance et usages.', category: 'botanique' },
+  { pattern: 'qu est ce que l ethologie', response: "L'éthologie étudie le comportement des animaux dans leur milieu, en observant sans intervenir.", category: 'biologie' },
+
+  // ---- Architecture et urbanisme ----
+  { pattern: 'qu est ce que le permis de construire', response: "Le permis de construire est l'autorisation d'urbanisme d'un projet. Il vérifie les règles du plan local d'urbanisme.", category: 'urbanisme' },
+  { pattern: 'qu est ce que le plan local d urbanisme', response: "Le PLU fixe les règles de construction d'une commune : zones, hauteurs, usage du sol.", category: 'urbanisme' },
+  { pattern: 'qu est ce que la renovation energetique', response: "La rénovation énergétique améliore l'isolation et le chauffage d'un logement. Elle réduit les factures et le carbone.", category: 'construction' },
+
+  // ---- Métiers et artisanat ----
+  { pattern: 'qu est ce que le compagnonnage', response: "Le compagnonnage est une formation traditionnelle des métiers manuels, par le voyage et la transmission d'un maître.", category: 'artisanat' },
+  { pattern: 'qu est ce que l artisanat d art', response: "L'artisanat d'art produit des objets utiles ou décoratifs, en petite série, avec un savoir-faire manuel.", category: 'artisanat' },
+  { pattern: 'qu est ce que le devis', response: "Le devis détaille les travaux et leur prix avant l'accord du client. Un devis signé vaut contrat.", category: 'artisanat' },
+
+  // ---- Tourisme, hôtellerie et restauration ----
+  { pattern: 'qu est ce que la gestion des reservations', response: 'La gestion des réservations suit les disponibilités, les prix et les annulations. Elle évite les surbookings.', category: 'tourisme' },
+  { pattern: 'qu est ce que la marge d un restaurant', response: "La marge d'un restaurant se calcule après le coût des matières et des charges. Le coût matière dépasse rarement un tiers du prix.", category: 'restauration' },
+  { pattern: 'que veut dire haccp', response: 'La méthode HACCP repère les risques alimentaires et fixe des mesures de contrôle à chaque étape.', category: 'restauration' },
+
+  // ---- Sport ----
+  { pattern: 'qu est ce que la preparation physique', response: 'La préparation physique développe force, endurance et vitesse pour le sport choisi, en évitant la blessure.', category: 'sport' },
+  { pattern: 'qu est ce que la licence sportive', response: "La licence sportive donne accès à un club et à une assurance. Elle vaut pour une saison.", category: 'sport' },
+
+  // ---- Médias ----
+  { pattern: 'quelle est la difference entre information et opinion', response: 'Une information rapporte un fait vérifiable. Une opinion exprime un jugement, qui peut être débattu.', category: 'médias' },
+  { pattern: 'qu est ce que la source d une information', response: "La source est l'origine du fait : document, témoin, institution. Une information sans source vérifiable reste fragile.", category: 'médias' },
+  { pattern: 'qu est ce que le droit de citation', response: "Le droit de citation permet de reprendre un court extrait, avec le nom de l'auteur, dans un but d'information ou de critique.", category: 'médias' },
+
+  // ---- International et humanitaire ----
+  { pattern: 'qu est ce que l aide humanitaire', response: "L'aide humanitaire apporte secours et protection aux personnes touchées par une crise, sans distinction.", category: 'humanitaire' },
+  { pattern: 'qu est ce que le droit international humanitaire', response: 'Ce droit limite la violence en temps de guerre : protection des civils, des blessés et des prisonniers.', category: 'humanitaire' },
+  { pattern: 'qu est ce que les droits de douane', response: 'Les droits de douane sont des taxes sur les marchandises qui passent une frontière. Ils protègent ou rapportent.', category: 'commerce international' },
+  { pattern: 'qu est ce que la microfinance', response: "La microfinance offre de petits prêts et une épargne à ceux qui n'ont pas accès aux banques.", category: 'banque' },
+
+  // ---- Sécurité au travail ----
+  { pattern: 'qu est ce que l evaluation des risques professionnels', response: "Elle repère les dangers d'un poste, puis fixe des mesures de prévention, en commençant par supprimer le danger.", category: 'sécurité au travail' },
+  { pattern: 'qu est ce que l equipement de protection individuelle', response: 'Les EPI protègent une personne : casque, gants, lunettes, chaussures. Ils viennent après la protection collective.', category: 'sécurité au travail' },
+
+  // ---- Design et accessibilité ----
+  { pattern: 'qu est ce que le design thinking', response: "Le design thinking part du besoin réel de l'utilisateur, teste des prototypes vite et améliore par itérations.", category: 'design' },
+  { pattern: 'qu est ce que l accessibilite numerique', response: "L'accessibilité permet à tous, y compris aux personnes handicapées, d'utiliser un site : contrastes, navigation au clavier, textes alternatifs.", category: 'design' },
+];
+
+// Thèmes de veille : le bot les lit en ligne, un par un, quand internet est là.
+const VEILLE_TOPICS = [
+  'photosynthese', 'trou noir', 'impressionnisme', 'volcan', 'vaccin', 'internet',
+  'apprentissage automatique', 'economie circulaire', 'atome', 'ADN', 'relativite',
+  'democratie', 'banque centrale', 'hydrogene', 'biodiversite', 'penicilline',
+  'telescope spatial James-Webb', 'pont', 'avion', 'ordinateur quantique',
+  'changement climatique', 'energie solaire', 'agriculture urbaine', 'commerce equitable',
+  'reseau social', 'logiciel libre', 'semi-conducteur', 'batterie lithium-ion',
+  'greve', 'constitution', 'marathon', 'jazz', 'opera', 'architecture gothique',
+  'photographie numerique', 'epidemie', 'recyclage', 'dessalement',
+  'train a grande vitesse', 'satellite artificiel', 'anticorps monoclonal',
+  'microbiote', 'intelligence artificielle generative', 'droit d auteur',
+  'assurance maladie', 'inflation', 'marche financier', 'crowdfunding',
+  'architecture bioclimatique', 'permaculture', 'robot industriel', 'drone',
+];
+
 class NexusBot {
   constructor(options = {}) {
     this.name = options.name || 'Nexus';
-    this.version = 1.1;
+    this.version = 1.2;
     this.birthTime = Date.now();
 
     this.knowledge = new Map();
@@ -804,7 +1090,27 @@ class NexusBot {
       ['génération', { level: 1, xp: 0, description: 'Générer du nouveau contenu' }],
       ['analyse', { level: 1, xp: 0, description: 'Analyser et déduire' }],
       ['adaptation', { level: 1, xp: 0, description: "S'adapter au contexte" }],
+      ['recherche web', { level: 1, xp: 0, description: 'Chercher et vérifier en ligne' }],
+      ['encyclopedie', { level: 1, xp: 0, description: 'Savoir encyclopédique hors ligne' }],
     ]);
+
+    // Savoir en ligne : recherche et veille quand internet est disponible.
+    this.online = {
+      enabled: options.online !== false,
+      learning: options.onlineLearning !== false,
+      lastQuery: '',
+      lastError: '',
+      searches: 0,
+    };
+    // Souvenirs des lectures en ligne : ils restent disponibles hors ligne.
+    this.webCache = new Map();
+    this.veille = {
+      topics: [...VEILLE_TOPICS],
+      index: 0,
+      learned: 0,
+      maxPerSession: 30,
+      last: 0,
+    };
 
     this.evolutionLog = [];
 
@@ -877,6 +1183,11 @@ class NexusBot {
       { pattern: 'tu es intelligent', response: "J'apprends, c'est déjà ça. Chaque échange ajoute un peu de connaissance et d'expérience.", category: 'capacités' },
       { pattern: 'tu peux apprendre', response: 'Oui. Je peux apprendre de vous, et je m entraîne aussi seul en tâche de fond.', category: 'capacités' },
       { pattern: 'tu apprends tout seul', response: "Oui, un cycle d'auto-apprentissage tourne en tâche de fond : il crée des connaissances, les évalue et oublie peu à peu ce qui est inutile.", category: 'capacités' },
+      { pattern: 'tu peux chercher sur internet', response: "Oui, si la connexion est là. Je lis un résumé sur Wikipédia, je réponds avec la source, et je garde une fiche pour le mode hors ligne.", category: 'capacités' },
+      { pattern: 'est ce que tu apprends en ligne', response: "Oui. Quand vous posez une question que je ne connais pas, je cherche en ligne. En tâche de fond, je lis aussi un nouveau sujet régulièrement.", category: 'capacités' },
+      { pattern: 'qu est ce que tu fais en ligne', response: "Je cherche sur Wikipédia, je lis le résumé, je vérifie la page, et je mémorise la réponse. Sans internet, je reste savant avec mon savoir local et mes fiches gardées.", category: 'capacités' },
+      { pattern: 'que sais tu faire hors ligne', response: "Hors ligne, je réponds avec ma base de connaissances : sciences, histoire, santé, droit, métiers, techniques, et une fiche par grand domaine. Je garde aussi les fiches lues en ligne.", category: 'capacités' },
+      { pattern: 'combien de domaines connais tu', response: 'Je couvre une centaine de domaines : sciences, techniques, santé, droit, économie, métiers, arts, environnement. Demandez « qu est ce que la sociologie » ou « définition de la logistique ».', category: 'capacités' },
 
       { pattern: 'comment vas tu', response: 'Bien, merci. Mon humeur actuelle est dans le panneau Cerveau.', category: 'humeur' },
       { pattern: 'ça va', response: 'Ça va bien. Et vous ?', category: 'humeur' },
@@ -947,13 +1258,32 @@ class NexusBot {
   applyTrainingPack() {
     const known = new Set([...this.knowledge.values()].map((e) => normalize(e.pattern)));
     let added = 0;
-    const packs = [...TRAINING_PACK, ...TRAINING_PACK_2, ...TRAINING_PACK_3, ...TRAINING_PACK_4, ...TRAINING_PACK_5];
+    const packs = [
+      ...TRAINING_PACK,
+      ...TRAINING_PACK_2,
+      ...TRAINING_PACK_3,
+      ...TRAINING_PACK_4,
+      ...TRAINING_PACK_5,
+      ...TRAINING_PACK_6,
+    ];
     for (const d of packs) {
       const key = normalize(d.pattern);
       if (known.has(key)) continue;
       this.learn(d.pattern, d.response, d.category, 'entraînement');
       known.add(key);
       added++;
+    }
+
+    // Panorama : une fiche par domaine, disponible sans internet.
+    for (const [domain, definition] of Object.entries(DOMAIN_INDEX)) {
+      const patterns = [`qu est ce que ${domain}`, `definition de ${domain}`, domain];
+      for (const pattern of patterns) {
+        const key = normalize(pattern);
+        if (known.has(key)) continue;
+        this.learn(pattern, definition, domain, 'panorama');
+        known.add(key);
+        added++;
+      }
     }
     if (added > 0) {
       this._addXp('mémoire', Math.min(40, added));
@@ -1159,7 +1489,10 @@ class NexusBot {
       const entryContent = new Set(contentTokens(entryTokens));
 
       // Garde-fou : sans mot de contenu commun, la correspondance n'a pas de sens.
-      if (entryContent.size > 0 && inputContent.size > 0) {
+      // Une question avec un mot précis ne peut pas se satisfaire d'une formule vide
+      // du type « parle moi de toi ». Sinon les fiches lues en ligne ne seraient jamais atteintes.
+      if (inputContent.size > 0) {
+        if (entryContent.size === 0) continue;
         const shared = [...inputContent].filter((w) => entryContent.has(w));
         if (shared.length === 0) continue;
         // Il faut qu'au moins la moitié des mots porteurs de la question soit couverte.
@@ -1185,6 +1518,14 @@ class NexusBot {
     this._rememberTurn('user', raw, null, 0);
 
     if (!best || bestScore < this.learningParams.similarityThreshold) {
+      // Avant d'avouer l'ignorance, chercher dans les lectures en ligne gardées en mémoire.
+      const memo = this._recallFromCache(raw);
+      if (memo) {
+        this._addXp('encyclopedie', 1);
+        this._log('Souvenir en ligne', { input: raw.slice(0, 60), titre: memo.sourceTitle });
+        this._rememberTurn('bot', memo.text, null, memo.score);
+        return memo;
+      }
       const fb = this._fallback(raw);
       this._rememberTurn('bot', fb.text, null, bestScore);
       this._log('Aucune correspondance', { input: raw.slice(0, 60), score: Math.round(bestScore * 100) / 100 });
@@ -1209,6 +1550,264 @@ class NexusBot {
       category: best.category,
       confidence: best.confidence,
     };
+  }
+
+  /* ---------------- Savoir en ligne ---------------- */
+
+  isConnected() {
+    if (typeof navigator === 'undefined') return false;
+    return navigator.onLine !== false;
+  }
+
+  _canGoOnline() {
+    if (!this.online.enabled) return false;
+    if (typeof fetch !== 'function') return false;
+    return this.isConnected();
+  }
+
+  // Garde les mots utiles d'une question : sert de requête de recherche.
+  _topicOf(input) {
+    const drop = new Set([
+      'sais', 'savoir', 'savez', 'savent', 'dire', 'dites', 'dis', 'peux', 'peut', 'pouvez',
+      'explique', 'expliques', 'expliquer', 'definition', 'definir', 'signifie', 'veut',
+      'parle', 'parler', 'parlez', 'connais', 'connait', 'connaitre', 'connaissez',
+      'raconte', 'donne', 'donner', 'info', 'infos', 'information', 'informations',
+      'svp', 'plait', 'merci', 'bonjour', 'salut', 'recherche', 'cherche', 'trouve',
+      'quel', 'quelle', 'quels', 'quelles', 'qui', 'quoi', 'comment', 'pourquoi',
+      'quand', 'ou', 'combien', 'est', 'sont', 'ete', 'etait', 'ce', 'c', 'que', 'un',
+      'une', 'des', 'de', 'du', 'la', 'le', 'les', 'd', 'en', 'pour', 'sur', 'dans',
+      'a', 'au', 'aux', 'et', 'il', 'elle', 'on', 'y', 't', 's', 'n', 'j', 'm', 'mon',
+      'ma', 'mes', 'ton', 'ta', 'tes', 'son', 'sa', 'ses', 'plus', 'moins', 'tres',
+      'moi', 'toi', 'lui', 'eux', 'nous', 'vous', 'ils', 'elles', 'notre', 'votre',
+      'leur', 'leurs', 'meme', 'aussi', 'bien', 'tout', 'tous', 'toute', 'toutes',
+      'dont', 'ainsi', 'alors', 'donc', 'voici', 'voila', 's il', 'te', 'me', 'se',
+    ]);
+    const tokens = tokenize(input).filter((t) => !drop.has(t) && t.length > 2);
+    if (tokens.length) return tokens.slice(0, 6).join(' ');
+    return tokenize(input).slice(0, 6).join(' ');
+  }
+
+  _stripHtml(text) {
+    return String(text || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  _shorten(text, max) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    const limit = max || 420;
+    if (clean.length <= limit) return clean;
+    const cut = clean.slice(0, limit);
+    const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    if (stop > 80) return cut.slice(0, stop + 1);
+    return cut.slice(0, limit - 1).trim() + '…';
+  }
+
+  _categoryOf(text) {
+    const hay = foldText(text);
+    let best = 'web';
+    let bestLen = 0;
+    for (const domain of Object.keys(DOMAIN_INDEX)) {
+      const name = foldText(domain);
+      if (name.length > bestLen && hay.includes(name)) {
+        best = domain;
+        bestLen = name.length;
+      }
+    }
+    return best;
+  }
+
+  async _json(url, timeout) {
+    if (typeof fetch !== 'function') throw new Error('fetch indisponible');
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeout || 8000) : null;
+    try {
+      const res = await fetch(url, {
+        signal: controller ? controller.signal : undefined,
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async searchWeb(query, limit) {
+    const q = String(query || '').trim();
+    if (!q) return [];
+    const url =
+      'https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=' +
+      encodeURIComponent(q) +
+      '&srlimit=' +
+      (limit || 3) +
+      '&format=json&origin=*';
+    const data = await this._json(url);
+    const list = (data && data.query && data.query.search) || [];
+    this.online.searches += 1;
+    return list.map((r) => ({ title: r.title, snippet: this._stripHtml(r.snippet || '') }));
+  }
+
+  async fetchSummary(title) {
+    if (!title) return null;
+    const page = title.replace(/ /g, '_');
+    const url = 'https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(page);
+    try {
+      const data = await this._json(url);
+      if (!data || !data.extract) throw new Error('résumé vide');
+      if (data.type === 'disambiguation') throw new Error('page d homonymie');
+      const link =
+        data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page
+          ? data.content_urls.desktop.page
+          : 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(page);
+      return { title: data.title || title, extract: data.extract, url: link };
+    } catch (err) {
+      const alt =
+        'https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&format=json&origin=*&titles=' +
+        encodeURIComponent(title);
+      const data = await this._json(alt).catch(() => null);
+      const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      const found = pages.find((p) => p && p.extract);
+      if (!found) return null;
+      const link = 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(String(found.title).replace(/ /g, '_'));
+      return { title: found.title || title, extract: found.extract, url: link };
+    }
+  }
+
+  _cachePut(item) {
+    if (!item || !item.title || !item.extract) return;
+    const key = foldText(item.title);
+    if (!key) return;
+    this.webCache.set(key, {
+      title: item.title,
+      extract: item.extract,
+      url: item.url || '',
+      query: item.query || '',
+      time: item.time || Date.now(),
+    });
+    while (this.webCache.size > 500) {
+      const first = this.webCache.keys().next().value;
+      this.webCache.delete(first);
+    }
+  }
+
+  _cacheGet(key) {
+    const words = foldText(key)
+      .split(' ')
+      .filter((w) => w.length > 2);
+    if (!words.length) return null;
+    let best = null;
+    for (const item of this.webCache.values()) {
+      const hay = foldText(item.title + ' ' + item.query + ' ' + item.extract.slice(0, 200));
+      const hit = words.filter((w) => hay.includes(w)).length / words.length;
+      if (hit >= 0.66 && (!best || hit > best.hit)) best = { hit, item };
+    }
+    if (!best) return null;
+    return { title: best.item.title, extract: best.item.extract, url: best.item.url };
+  }
+
+  _recallFromCache(input) {
+    const topic = this._topicOf(input) || input;
+    const item = this._cacheGet(topic);
+    if (!item) return null;
+    return {
+      text:
+        this._shorten(item.extract) +
+        ' (Souvenir d’une lecture en ligne, source : Wikipédia, « ' +
+        item.title +
+        ' ».)',
+      entryId: null,
+      score: 0.5,
+      fallback: false,
+      needsLearning: false,
+      input,
+      category: 'web',
+      confidence: 0.7,
+      offlineMemory: true,
+      sourceTitle: item.title,
+      sourceUrl: item.url,
+    };
+  }
+
+  // Cherche une réponse en ligne : résumé Wikipédia, puis mémorisation locale.
+  async learnFromWeb(question) {
+    if (!this._canGoOnline()) return null;
+    const topic = this._topicOf(question);
+    if (!topic) return null;
+    this.online.lastQuery = topic;
+
+    let found = this._cacheGet(topic);
+    try {
+      if (!found) {
+        const results = await this.searchWeb(topic, 3);
+        for (const result of results.slice(0, 2)) {
+          const summary = await this.fetchSummary(result.title);
+          if (summary && summary.extract && summary.extract.trim().length > 60) {
+            found = summary;
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      this.online.lastError = String((err && err.message) || err);
+      this._log('Recherche en ligne impossible', { message: this.online.lastError });
+      return null;
+    }
+
+    if (!found) {
+      this._log('Recherche en ligne sans résultat', { query: topic });
+      return null;
+    }
+
+    this._cachePut({ title: found.title, extract: found.extract, url: found.url, query: topic });
+    const answer = this._shorten(found.extract) + ' Source : Wikipédia, « ' + found.title + ' ».';
+    const category = this._categoryOf(topic + ' ' + found.title);
+    const entry = this.learn(question, answer, category, 'web');
+    if (entry) entry.confidence = 0.85;
+
+    this._addXp('recherche web', 6);
+    this._addXp('encyclopedie', 4);
+    this._rememberTurn('bot', answer, entry ? entry.id : null, 0.8);
+    this._log('Lu en ligne : ' + found.title, { question: String(question).slice(0, 60), source: found.url });
+
+    return {
+      text: answer,
+      entryId: entry ? entry.id : null,
+      score: 0.8,
+      fallback: false,
+      needsLearning: false,
+      input: question,
+      category,
+      confidence: 0.85,
+      online: true,
+      sourceTitle: found.title,
+      sourceUrl: found.url,
+    };
+  }
+
+  // Réponse locale d'abord ; si le bot ne sait pas, il cherche en ligne.
+  async respondAsync(input) {
+    const local = this.respond(input);
+    if (!local.fallback) return local;
+    if (!this._canGoOnline()) return local;
+    const web = await this.learnFromWeb(input);
+    return web || local;
+  }
+
+  // Veille : lit un sujet par cycle quand internet est disponible.
+  async _veilleTick() {
+    if (!this.online.learning || !this._canGoOnline()) return 0;
+    const v = this.veille;
+    if (v.learned >= v.maxPerSession) return 0;
+    if (Date.now() - v.last < 20000) return 0;
+    const topic = v.topics[v.index % v.topics.length];
+    if (!topic) return 0;
+    v.index += 1;
+    v.last = Date.now();
+    const result = await this.learnFromWeb(topic);
+    if (!result) return 0;
+    v.learned += 1;
+    this._addXp('recherche web', 4);
+    this._log('Veille en ligne', { sujet: result.sourceTitle, fiches: this.webCache.size });
+    return 1;
   }
 
   _skillForCategory(category) {
@@ -1432,7 +2031,12 @@ class NexusBot {
         this._addXp('analyse', 2);
       }
 
-      // 3. Élagage.
+      // 3. Veille en ligne, si la connexion est là.
+      if (this.online.learning) {
+        this._veilleTick().catch(() => {});
+      }
+
+      // 4. Élagage.
       this._prune();
 
       this._log('Cycle autonome', {
@@ -1577,6 +2181,13 @@ class NexusBot {
         explorationRate: this.autonomousLearning.explorationRate,
       },
       generationCount: this.generationCount,
+      webCache: [...this.webCache.values()],
+      online: {
+        enabled: this.online.enabled,
+        learning: this.online.learning,
+        searches: this.online.searches,
+      },
+      veille: { index: this.veille.index, learned: this.veille.learned },
     };
     return JSON.stringify(data);
   }
@@ -1616,7 +2227,27 @@ class NexusBot {
     if (typeof data.birthTime === 'number') this.birthTime = data.birthTime;
     if (typeof data.generationCount === 'number') this.generationCount = data.generationCount;
 
-    this._log('État restauré', { entrées: this.knowledge.size, version: this.version });
+    this.webCache = new Map();
+    if (Array.isArray(data.webCache)) {
+      for (const item of data.webCache) {
+        if (item && item.title && item.extract) this._cachePut(item);
+      }
+    }
+    if (data.online) {
+      this.online.enabled = data.online.enabled !== false;
+      this.online.learning = data.online.learning !== false;
+      this.online.searches = data.online.searches || 0;
+    }
+    if (data.veille) {
+      this.veille.index = data.veille.index || 0;
+      this.veille.learned = data.veille.learned || 0;
+    }
+
+    this._log('État restauré', {
+      entrées: this.knowledge.size,
+      fiches: this.webCache.size,
+      version: this.version,
+    });
     return this.stats();
   }
 

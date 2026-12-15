@@ -64,6 +64,16 @@
       wrap.appendChild(buildFeedback(result.entryId));
     }
 
+    if (result.sourceUrl) {
+      const link = document.createElement('a');
+      link.className = 'source-link';
+      link.href = result.sourceUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = (result.online ? 'Lu en ligne' : 'Souvenir en ligne') + ' : ' + (result.sourceTitle || 'Wikipédia');
+      wrap.appendChild(link);
+    }
+
     if (result.needsLearning) {
       lastFallbackInput = result.input;
       const card = buildLearnCard(result.input);
@@ -176,14 +186,28 @@
 
   /* ---------------- Exchange ---------------- */
 
-  function send(text) {
+  async function send(text) {
     const value = String(text || '').trim();
     if (!value) return;
     addMessage('user', value);
     inputEl.value = '';
     autoGrow();
 
-    const result = bot.respond(value);
+    let result = null;
+    if (bot._canGoOnline()) {
+      // Réponse locale immédiate si elle existe ; sinon recherche en ligne.
+      const local = bot.respond(value);
+      if (local.fallback) {
+        const notice = addMessage('system', 'Je ne sais pas encore. Je cherche en ligne…');
+        result = await bot.respondAsync(value);
+        notice.remove();
+      } else {
+        result = local;
+      }
+    } else {
+      result = bot.respond(value);
+    }
+
     setTimeout(() => addBotReply(result), 180);
     save();
     renderPanel();
@@ -310,6 +334,22 @@
     $('learningState').classList.toggle('off', !enabled);
     $('learningLabel').textContent = enabled ? 'Apprentissage' : 'En pause';
     $('versionLabel').textContent = 'v' + s.version.toFixed(1);
+
+    const connected = bot.isConnected();
+    const onlineOn = bot.online.enabled;
+    let status = 'Hors ligne · savoir local disponible';
+    if (connected && onlineOn) status = 'Connecté · recherche et veille en ligne actives';
+    else if (connected) status = 'Connecté · recherche en ligne en pause';
+    $('onlineStatus').textContent = status;
+    $('webNote').textContent =
+      bot.webCache.size +
+      (bot.webCache.size > 1 ? ' fiches gardées' : ' fiche gardée') +
+      ' · ' +
+      bot.veille.learned +
+      ' apprises cette session';
+    $('toggleOnline').classList.toggle('active', onlineOn);
+    $('toggleOnlineLabel').textContent = onlineOn ? 'Recherche en ligne active' : 'Recherche en ligne en pause';
+
     if (typeof renderSearch === 'function') renderSearch();
   }
 
@@ -386,6 +426,31 @@
     renderPanel();
   });
 
+  $('toggleOnline').addEventListener('click', () => {
+    bot.online.enabled = !bot.online.enabled;
+    if (bot.online.enabled) bot.online.learning = true;
+    save();
+    renderPanel();
+    addMessage(
+      'system',
+      bot.online.enabled
+        ? 'Recherche en ligne activée. Nexus lit Wikipédia et garde une fiche hors ligne.'
+        : 'Recherche en ligne en pause. Nexus continue avec son savoir local.'
+    );
+    if (bot.online.enabled) bot._veilleTick().catch(() => {});
+  });
+
+  window.addEventListener('online', () => {
+    addMessage('system', 'Connexion retrouvée. Nexus peut apprendre en ligne.');
+    bot._veilleTick().catch(() => {});
+    renderPanel();
+  });
+
+  window.addEventListener('offline', () => {
+    addMessage('system', 'Connexion perdue. Nexus passe sur son savoir local et ses fiches gardées.');
+    renderPanel();
+  });
+
   $('evolveButton').addEventListener('click', () => {
     const v = bot.evolve();
     save();
@@ -441,7 +506,9 @@
         bot.applyTrainingPack();
         save();
         renderPanel();
-        resetConversation('État importé. Reprise de la conversation.');
+        resetConversation(
+          'État importé : ' + bot.knowledge.size + ' connaissances et ' + bot.webCache.size + ' fiches en ligne.'
+        );
       } catch (err) {
         addMessage('system', 'Import impossible : le fichier n\'est pas un état Nexus valide.');
       }
@@ -455,7 +522,7 @@
     addMessage('system', 'Nexus · v' + bot.version.toFixed(1) + ' · apprentissage local');
     if (notice) addMessage('system', notice);
     addBotReply({
-      text: 'Bonjour. Je suis Nexus. Je ne sais pas tout, mais j\'apprends. Posez-moi une question, ou dites-moi « aide ».',
+      text: 'Bonjour. Je suis Nexus. Je connais beaucoup de domaines hors ligne. Si internet est là, je cherche et j\'apprends en ligne, puis je garde tout. Posez-moi une question, ou dites-moi « aide ».',
       entryId: null,
       needsLearning: false,
       input: '',
